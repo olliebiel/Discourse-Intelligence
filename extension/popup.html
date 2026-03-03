@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Analyzer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0f1117;
+      --paper: #f7f4ef;
+      --cream: #ede9e1;
+      --accent: #0a66c2;
+      --accent-warm: #c94a1a;
+      --muted: #7a7570;
+      --border: #d8d3ca;
+      --success: #2d7a4f;
+      --warning: #b5860d;
+    }
+
+    body {
+      width: 420px;
+      min-height: 200px;
+      max-height: 620px;
+      overflow-y: auto;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Scrollbar */
+    body::-webkit-scrollbar { width: 4px; }
+    body::-webkit-scrollbar-track { background: var(--cream); }
+    body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: rgba(247,244,239,0.5);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    /* API Key Setup */
+    .setup-section {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setup-section label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="password"], input[type="text"], textarea {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .btn-primary:hover { background: #2a2d3a; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-accent:hover { background: #0958a8; transform: translateY(-1px); }
+    .btn-accent:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      padding: 7px 12px;
+    }
+    .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+    .key-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .key-status.ok { color: var(--success); }
+    .key-status.missing { color: var(--warning); }
+
+    /* Main action area */
+    .action-section {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-area {
+      margin-bottom: 12px;
+    }
+
+    .question-area label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Results */
+    .results-section {
+      padding: 0 20px 20px;
+    }
+
+    .result-card {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-card p {
+      font-size: 13px;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .sentiment-bar {
+      display: flex;
+      gap: 3px;
+      margin: 10px 0 6px;
+    }
+
+    .sentiment-pill {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .s-positive { background: #d4edda; color: #1a6b3c; }
+    .s-neutral { background: #e8e9eb; color: #444; }
+    .s-critical { background: #fde8e0; color: #9b2c0e; }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .bar-track {
+      height: 4px;
+      background: var(--cream);
+      border-radius: 2px;
+      overflow: hidden;
+      display: flex;
+      margin: 8px 0 10px;
+    }
+    .bar-pos { background: #2d7a4f; }
+    .bar-neu { background: #9ca3af; }
+    .bar-kri { background: #ef4444; }
+
+    .dynamik-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .dynamik-item {
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .dynamik-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .dynamik-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .dynamik-value span {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .emotion-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .e-niedrig { background: #d4edda; color: #1a6b3c; }
+    .e-mittel  { background: rgba(245,158,11,0.15); color: #b45309; border: 1px solid rgba(245,158,11,0.3); }
+    .e-hoch    { background: #fde8e0; color: #9b2c0e; }
+
+    .answer-box {
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      background: #fde8e0;
+      color: #9b2c0e;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    .info-msg {
+      background: #e8f0fb;
+      color: #0a4a8a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    .comment-count {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0 14px;
+    }
+
+    /* Settings toggle */
+    .settings-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      user-select: none;
+    }
+    .settings-toggle:hover { background: var(--cream); }
+    .settings-content { display: none; }
+    .settings-content.open { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-icon">in</div>
+    <h1>Comment Analyzer</h1>
+    <span class="header-sub" id="pageStatus">–</span>
+  </div>
+
+  <!-- Settings (API Key) -->
+  <div class="settings-toggle" id="settingsToggle">
+    <span>⚙️ API-Einstellungen</span>
+    <span id="settingsArrow">▼</span>
+  </div>
+  <div class="settings-content" id="settingsContent">
+    <div class="setup-section">
+      <label>Claude API-Key</label>
+      <div class="input-row">
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+        <button class="btn btn-primary" id="saveKeyBtn">Speichern</button>
+      </div>
+      <div class="key-status missing" id="keyStatus">⚠ Kein Key gespeichert</div>
+    </div>
+  </div>
+
+  <!-- Action Section -->
+  <div class="action-section">
+    <div class="question-area">
+      <label>Deine Frage oder geplanter Kommentar (optional)</label>
+      <textarea id="userQuestion" placeholder="z.B. 'Ich möchte fragen ob Remote Work die Produktivität steigert' oder leer lassen für allgemeine Analyse..."></textarea>
+    </div>
+    <button class="btn btn-accent" id="analyzeBtn">
+      <span>🔍</span> Kommentare analysieren
+    </button>
+    <div class="comment-count" id="commentCount"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-section" id="resultsSection"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
