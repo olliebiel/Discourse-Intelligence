@@ -43,8 +43,8 @@ exports.handler = async function (event) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Keine Kommentare übergeben.' }) };
   }
 
-  if (comments.length > 300) {
-    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Zu viele Kommentare (max. 300).' }) };
+  if (comments.length > 800) {
+    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Zu viele Kommentare (max. 800).' }) };
   }
 
   // ─── Prompt-Logik (serverseitig, nicht im Browser sichtbar) ───
