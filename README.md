@@ -1,6 +1,6 @@
 # Discourse Intelligence Tools
 
-Two open-source tools for analyzing discussions, comments and reviews using AI – built byIhr Profil https://linkedin.com/in/obiel
+Two open-source tools for analyzing discussions, comments and reviews using AI – built by Oliver Biel (https://linkedin.com/in/obiel)
 **Turning noise into direction:** Sentiment analysis, discourse dynamics, topic clusters, missing perspectives and comment templates – in seconds.
 
 Works with LinkedIn, Google Reviews, Reddit, Tripadvisor, Instagram, YouTube and more.
@@ -74,4 +74,4 @@ MIT License – free to use, modify and distribute. See [LICENSE](LICENSE).
 
 ## About
 
-Built as a proof of concept for AI-assisted discourse intelligence. If you find it useful or have ideas, feel free to open an issue or connect on [LinkedIn]](https://linkedin.com/in/obiel).
+Built as a proof of concept for AI-assisted discourse intelligence. If you find it useful or have ideas, feel free to open an issue or connect on [LinkedIn] (https://linkedin.com/in/obiel).
